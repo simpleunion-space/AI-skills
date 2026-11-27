@@ -6,46 +6,43 @@ on:
       - "v*"
 
 permissions:
-  artifact-metadata: write
-  attestations: write
-  contents: write
-  id-token: write
+  attestations: read
+  contents: read
+
+concurrency:
+  group: catalog-release
+  cancel-in-progress: false
+  queue: max
+
+env:
+  RELEASE_TAG: ${{ github.ref_name }}
+  RELEASE_PAYLOAD: .tmp/release-payload
 
 jobs:
-  release:
-    name: Build and publish catalog release
-    runs-on: ubuntu-latest
-    env:
-      RELEASE_TAG: ${{ github.ref_name }}
+  build:
+    name: Verify and package the catalog
+    if: github.server_url == 'https://github.com' && github.event.deleted == false
+    runs-on: ubuntu-24.04
+    outputs:
+      artifact-id: ${{ steps.artifact.outputs.artifact-id }}
     steps:
-      - name: Check out release tooling
+      - name: Check out the pushed version tag
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Validate release tag
-        shell: bash
-        run: |
-          set -euo pipefail
-          semver_tag_pattern='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*))*))?(\+([0-9A-Za-z-]+)(\.[0-9A-Za-z-]+)*)?$'
-          [[ "$RELEASE_TAG" =~ $semver_tag_pattern ]]
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12.16"
 
-      - name: Resolve immutable source
-        id: source
-        shell: bash
-        run: |
-          set -euo pipefail
-          commit="$(git rev-parse "$RELEASE_TAG^{commit}")"
-          timestamp="$(git show -s --format=%ct "$commit")"
-          git cat-file -e "$commit^{tree}"
-          printf 'tag=%s\n' "$RELEASE_TAG" >> "$GITHUB_OUTPUT"
-          printf 'commit=%s\n' "$commit" >> "$GITHUB_OUTPUT"
-          printf 'timestamp=%s\n' "$timestamp" >> "$GITHUB_OUTPUT"
-
-      - name: Export tagged catalog source
-        run: |
-          mkdir release-source
-          git archive "${{ steps.source.outputs.commit }}" | tar -x -C release-source
+      - name: Validate the pushed version tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python -m tools.release_pipeline verify-source
+          --tag "$RELEASE_TAG" --event-ref "$GITHUB_REF"
 
       - name: Verify catalog contract
         run: docker compose -f tools/docker/verify.yaml run --rm verify
@@ -56,46 +53,91 @@ jobs:
       - name: Build local catalog artifacts
         run: docker compose -f tools/docker/build.yaml run --rm build
 
-      - name: Create or resume draft release
+      - name: Build deterministic release assets and changelog notes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "${{ steps.source.outputs.tag }}" --json isDraft --jq '.isDraft' >/tmp/release-draft 2>/dev/null; then
-            test "$(cat /tmp/release-draft)" = true || {
-              echo "Release ${{ steps.source.outputs.tag }} is already published." >&2
-              exit 1
-            }
-          else
-            gh release create "${{ steps.source.outputs.tag }}" --draft --generate-notes --title "${{ steps.source.outputs.tag }}"
-          fi
+          set -euo pipefail
+          mkdir -p "$RELEASE_PAYLOAD"
+          docker compose -f tools/docker/tests.yaml run --rm --no-deps \
+            -e GH_TOKEN -e GITHUB_REPOSITORY \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory \
+            -e GIT_CONFIG_VALUE_0=/workspace \
+            -v "$GITHUB_WORKSPACE/$RELEASE_PAYLOAD:/output" \
+            tests python -m tools.release_pipeline prepare \
+            --tag "$RELEASE_TAG" --payload /output
 
-      - name: Build deterministic release assets
+      - name: Transfer the checked release payload
+        id: artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: catalog-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .tmp/release-payload
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30
+
+  publish:
+    name: Attest and publish the draft release
+    if: github.server_url == 'https://github.com' && github.event.deleted == false
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      artifact-metadata: write
+      attestations: write
+      contents: write
+      id-token: write
+    steps:
+      - name: Check out the pushed version tag
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12.16"
+
+      - name: Install release tools
+        env:
+          GH_CLI_VERSION: "2.106.0"
         run: |
-          mkdir -p release-assets
-          docker run --rm \
-            --volume "$GITHUB_WORKSPACE:/workspace:ro" \
-            --volume "$GITHUB_WORKSPACE/release-assets:/output" \
-            --workdir /workspace \
-            ai-skills-checks \
-            python -m tools.build_release \
-              --catalog release-source/src/skills \
-              --output-dir /output \
-              --tag "${{ steps.source.outputs.tag }}" \
-              --commit "${{ steps.source.outputs.commit }}" \
-              --commit-timestamp "${{ steps.source.outputs.timestamp }}"
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --no-deps \
+            --constraint tools/docker/requirements.lock Markdown PyYAML
+          python -m pip check
+          dist="gh_${GH_CLI_VERSION}_linux_amd64"
+          checksums="gh_${GH_CLI_VERSION}_checksums.txt"
+          download="https://github.com/cli/cli/releases/download/v${GH_CLI_VERSION}"
+          mkdir -p "$RUNNER_TEMP/ai-skills-release-tools"
+          cd "$RUNNER_TEMP/ai-skills-release-tools"
+          curl --fail --location --silent --show-error --retry 3 --remote-name-all \
+            "$download/$dist.tar.gz" "$download/$checksums"
+          awk -v file="$dist.tar.gz" '$2 == file { print; count++ } END { exit count != 1 }' \
+            "$checksums" | sha256sum --check
+          tar -xf "$dist.tar.gz"
+          printf '%s\n' "$PWD/$dist/bin" >> "$GITHUB_PATH"
 
-      - name: Attest release assets
+      - name: Download the checked release payload
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: .tmp/release-payload
+
+      - name: Validate the downloaded assets
+        run: >-
+          python -m tools.release_pipeline inspect
+          --tag "$RELEASE_TAG" --payload "$RELEASE_PAYLOAD"
+
+      - name: Attest all three release assets
         uses: actions/attest@v4
         with:
-          subject-path: "release-assets/*"
+          subject-path: .tmp/release-payload/assets/*
 
-      - name: Upload release assets
+      - name: Reconcile draft assets and publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release upload "${{ steps.source.outputs.tag }}" release-assets/* --clobber
-
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release edit "${{ steps.source.outputs.tag }}" --draft=false
+        run: >-
+          python -m tools.release_pipeline publish
+          --tag "$RELEASE_TAG" --payload "$RELEASE_PAYLOAD"

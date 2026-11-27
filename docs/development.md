@@ -1,35 +1,74 @@
 # Разработка
 
-Все проверки выполняются Docker Compose на Windows, Linux и macOS. Контейнер
-содержит Python 3.12, зависимости проекта и линтеры; не запускайте проверки
-напрямую из Python на хосте.
+Для проверок на Windows, Linux и macOS требуются Docker Engine и Docker Compose.
+В Dockerfile заданы версионные выпуски Python, Git, GitHub CLI и PowerShell.
+Системные пакеты устанавливаются из подписанного снимка Debian.
+Версии Python-зависимостей закреплены в `tools/docker/requirements.lock`.
+Compose пересобирает образ перед запуском сервиса с кешем Docker, поэтому
+изменения Dockerfile и lock-файла применяются при следующем запуске.
 
-| Действие | Команда | Побочные эффекты |
+В workflow используйте майорные теги действий, например `@v4`. Два нативных
+действия GitVerse Pages используют `@v1.0.0` по документации площадки. Для
+Docker-образов допустимы тег версии и `latest`.
+
+| Действие | Команда | Результат |
 | --- | --- | --- |
-| Verify | `docker compose -f tools/docker/verify.yaml run --rm verify` | Локальный образ и кеш Docker; проверяет полный base-контракт, исходники доступны только для чтения |
-| Test | `docker compose -f tools/docker/tests.yaml run --rm tests` | Локальный образ и кеш Docker; валидаторы, тесты и линтеры, исходники доступны только для чтения |
-| Build | `docker compose -f tools/docker/build.yaml run --rm build` | Локальный образ и кеш Docker; заменяет только `build/catalog` и `build/site` |
-| Workspace | `docker compose -f tools/docker/compose.yaml up -d workspace` | Запускает интерактивный workspace с рабочим деревом для явной локальной работы |
+| Verify | `docker compose -f tools/docker/verify.yaml run --rm verify` | Базовый контракт и структура проекта |
+| Tests | `docker compose -f tools/docker/tests.yaml run --rm tests` | Валидаторы, тесты, линтеры и строгие сборки двух сайтов |
+| Build | `docker compose -f tools/docker/build.yaml run --rm build` | ZIP, manifest, `SHA256SUMS` в `build/catalog` и сайт в `build/site` |
+| Workspace | `docker compose -f tools/docker/compose.yaml up -d workspace` | Интерактивный контейнер с рабочим деревом |
 
-Публичный `verify` сначала запускает внутренний `verify-template.sh`: тот
-проверяет base-контракт, неразрешённые template tokens и пробелы в Git diff.
-Затем `verify` проверяет структуру, конфигурацию и инструменты AiSkills.
-`verify-template.sh` не является самостоятельной пользовательской командой.
-`tests` проверяет навыки и переводы, запускает pytest, строгую MkDocs-сборку,
-Ruff, ShellCheck и yamllint. `build` повторно валидирует навыки и переводы,
-затем собирает локальные `build/catalog` и `build/site` без чтения
-Git-состояния. Это два независимых артефакта с разными потребителями:
-`catalog` — детерминированный машиночитаемый снэпшот каталога навыков (ZIP
-дерева `src/skills/`, manifest с хешами содержимого и `SHA256SUMS`); версия,
-пересобранная из tag-pinned коммита, прикрепляется к GitHub Release и
-потребляется программно — например, skill `create-repository` клонирует
-репозиторий-шаблон именно ради содержимого, аналогичного такому каталогу.
-`site` — обычный человекочитаемый сайт документации из `docs/`, собранный
-MkDocs и публикуемый в GitHub Pages; он не является GitHub Release и не
-предназначен для программного потребления.
+Публичный `verify` вызывает `verify_template.py` для проверки обычных путей из
+`templates.json`, незаменённых токенов и обоих Git diff. В дереве без
+метаданных Git проверка сообщает о пропуске Git diff. Затем `verify`
+проверяет обязательные материалы ai-skills, включая шаблоны SKILL и журнала
+навыка и актуальность `source-sha256` английского шаблона журнала.
 
-На Linux и macOS `make -f make/Makefile verify`, `build`, `tests`, `up` и
-`down` — фасад тех же Compose-команд. На Windows используйте Compose-команды
-напрямую. Секреты не требуются. Если будущий навык будет обращаться к внешнему
-сервису, документируйте его переменные окружения и безопасный откат в самом
-навыке.
+`tests` проверяет навыки, переводы и changelog, запускает pytest, строгие
+MkDocs-сборки для GitHub и GitVerse, Ruff и yamllint. Английские пары хранят
+SHA-256 русских исходников. При ошибке окончания строк сначала сохраните
+документы с LF. После редактирования перевода пересчитайте `source-sha256`.
+
+`build` копирует входные файлы в один временный снимок и собирает из него
+`build/catalog` и `build/site`. Оба результата готовятся на том же томе.
+Одна блокировка действует от восстановления и снимка до замены. Сборка
+записывает журнал замены, сохраняет предыдущие
+каталоги и устанавливает новые. При ошибке восстанавливаются прежние
+результаты. Если процесс остановился во время замены, следующий `build`
+восстановит их перед новой сборкой и уберёт свои незавершённые staging-каталоги.
+Если восстановление завершилось ошибкой,
+диагностика укажет на журнал. Сохраните журнал и его staging-каталог для
+ручного восстановления.
+
+На Linux и macOS для фасада `make -f make/Makefile` требуются GNU Make и
+Python 3 на хосте. Цели `verify`, `build`, `tests`, `up` и `down` используют
+те же Compose-конфигурации. Первые три команды Make сохраняют
+отчёт в `reports/<действие>/`. Чтобы остановить workspace без Make,
+выполните `docker compose -f tools/docker/compose.yaml down`.
+
+## Обновление базового шаблона
+
+Первичное подключение использует эталон `base` из Git-тега
+`repo-templates` `v1.0.6`. Источник `release`, параметры генерации и
+обязательные пути записаны в `templates.json`. Updater управляет
+`make/common.mk` и `tools/scripts/run_compose.py` и обновляет запись
+шаблона в `templates.json` при применении.
+
+Из отдельной рабочей копии `repo-template` с доверенными локальными тегами
+запустите команды ниже. `PROJECT` — абсолютный путь к ai-skills.
+Значение `1.0.6` планирует проверку текущего базового шаблона. Для перехода
+укажите в `template_version` выбранный более новый тег без `v`.
+
+```sh
+template_version=1.0.6
+make -f make/Makefile update-plan PROJECT="/path/to/ai-skills" TO="$template_version"
+make -f make/Makefile update-apply PROJECT="/path/to/ai-skills" PLAN="/path/to/plan.json"
+make -f make/Makefile update-recover PROJECT="/path/to/ai-skills"
+```
+
+Сначала изучите план из `.tmp/template-update/` и отчёт из
+`reports/template-update/`. Сопоставьте обязательные пути нового выпуска с
+проектом. Применение запускайте вручную на чистом дереве после ревью плана.
+При прерывании выполните `update-recover` перед следующей попыткой
+применения. После восстановления или обновления проверьте diff и выполните
+Compose-проверки. [Документация updater](https://github.com/simpleunion-space/repo-templates/blob/v1.0.6/docs/template-update.md)

@@ -3,286 +3,862 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "On Windows, create a base project named Portal in D:\\work\\Portal. I confirm the base profile, name, and destination.",
-      "expected_output": "Uses the PowerShell generator with the base profile after validating the empty destination.",
+      "prompt": "On Windows, create project Portal at D:\\Work Projects\\Portal from the base profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed base profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use make/New-RepositoryFromTemplate.ps1 with Profile=base, Name=Portal, and Destination=D:\\work\\Portal.",
-        "Clone https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Confirm that the generated root contains Portal.code-workspace.",
-        "Do not pass version overrides, initialize Git, commit, or publish."
+        "Pass --profile base, --name Portal, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Portal.code-workspace. Leave the destination without .git."
       ]
     },
     {
       "id": 2,
-      "prompt": "On Linux, create a base project named Portal in /work/Portal. I confirm the base profile, name, and destination.",
-      "expected_output": "Uses the Bash generator with the base profile after validating the empty destination.",
+      "prompt": "On Linux, create project Portal at /work/Portal from the base profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed base profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use make/New-RepositoryFromTemplate.sh with --profile base, --name Portal, and --destination /work/Portal.",
-        "Clone https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Confirm that the generated root contains Portal.code-workspace.",
-        "Do not initialize Git, commit, or publish."
+        "Pass --profile base, --name Portal, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Portal.code-workspace. Leave the destination without .git."
       ]
     },
     {
       "id": 3,
-      "prompt": "On Windows, create the confirmed net project Billing.Api in D:\\work\\Billing.Api with .NET SDK 10.0.401.",
-      "expected_output": "Uses the PowerShell generator for the net profile and passes only the requested SDK override.",
+      "prompt": "On Windows, create project Billing.Foundation at D:\\Work Projects\\Billing.Foundation from the net profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use -Profile net, -Name Billing.Api, -Destination D:\\work\\Billing.Api, and -DotnetSdkVersion 10.0.401.",
-        "Do not pass TargetFramework, PythonVersion, or UnityVersion without an explicit request.",
-        "Use https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Confirm that the generated root contains Billing.Api.code-workspace and Billing.Api.slnx, not a solution under src."
+        "Pass --profile net, --name Billing.Foundation, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Billing.Foundation.code-workspace and Billing.Foundation.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 4,
-      "prompt": "On macOS, create the confirmed net project Billing.Api in /work/Billing.Api with target framework net10.0.",
-      "expected_output": "Uses the Bash generator for the net profile and passes the explicitly requested target framework.",
+      "prompt": "On macOS, create project Billing.Foundation at /Users/dev/work/Billing.Foundation from the net profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use --profile net, --name Billing.Api, --destination /work/Billing.Api, and --target-framework net10.0.",
-        "Do not add an SDK, Python, or Unity override that the user did not request.",
-        "Use https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Confirm that the generated root contains Billing.Api.code-workspace and Billing.Api.slnx, not a solution under src."
+        "Pass --profile net, --name Billing.Foundation, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Billing.Foundation.code-workspace and Billing.Foundation.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 5,
-      "prompt": "On Windows, create the confirmed python project ReportTools in D:\\work\\ReportTools using Python 3.13.",
-      "expected_output": "Uses the PowerShell generator for the python profile with the requested Python override.",
+      "prompt": "On Windows, create project Billing at D:\\Work Projects\\Billing from the net-library profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-library profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use -Profile python, -Name ReportTools, -Destination D:\\work\\ReportTools, and -PythonVersion 3.13.",
-        "Do not add .NET or Unity version parameters.",
-        "Use https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Report the catalog SHA and that no repository was initialized."
+        "Pass --profile net-library, --name Billing, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Billing.code-workspace and Billing.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 6,
-      "prompt": "On Linux, create the confirmed python project ReportTools in /work/ReportTools.",
-      "expected_output": "Uses the Bash generator for the python profile and retains the generator defaults.",
+      "prompt": "On Linux, create project Billing at /work/Billing from the net-library profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-library profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use --profile python, --name ReportTools, and --destination /work/ReportTools.",
-        "Do not pass any optional version argument.",
-        "Use https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Report the catalog SHA and no Git initialization."
+        "Pass --profile net-library, --name Billing, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Billing.code-workspace and Billing.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 7,
-      "prompt": "On Windows, create the confirmed unity project SpaceGame in D:\\work\\SpaceGame for Unity 6000.3.20f1.",
-      "expected_output": "Uses the PowerShell generator for the unity profile with the requested Unity override.",
+      "prompt": "On Windows, create project ImportTool at D:\\Work Projects\\ImportTool from the net-cliapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-cliapp profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use -Profile unity, -Name SpaceGame, -Destination D:\\work\\SpaceGame, and -UnityVersion 6000.3.20f1.",
-        "Do not add .NET or Python version parameters.",
-        "Use https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Report the catalog SHA and that no Git repository was created."
+        "Pass --profile net-cliapp, --name ImportTool, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), ImportTool.code-workspace and ImportTool.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 8,
-      "prompt": "On macOS, create the confirmed unity project SpaceGame in /work/SpaceGame.",
-      "expected_output": "Uses the Bash generator for the unity profile and retains the generator defaults.",
+      "prompt": "On macOS, create project ImportTool at /Users/dev/work/ImportTool from the net-cliapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-cliapp profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use --profile unity, --name SpaceGame, and --destination /work/SpaceGame.",
-        "Do not pass optional version arguments without an explicit request.",
-        "Use https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Report the catalog SHA and no Git initialization."
+        "Pass --profile net-cliapp, --name ImportTool, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), ImportTool.code-workspace and ImportTool.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 9,
-      "prompt": "On Windows, create the confirmed iac-base project PlatformInfra in D:\\work\\PlatformInfra.",
-      "expected_output": "Uses the PowerShell generator for the iac-base profile.",
+      "prompt": "On Windows, create project Orders at D:\\Work Projects\\Orders from the net-apiapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-apiapp profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use -Profile iac-base, -Name PlatformInfra, and -Destination D:\\work\\PlatformInfra.",
-        "Do not pass optional version parameters.",
-        "Use https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Report the catalog SHA and no Git initialization."
+        "Pass --profile net-apiapp, --name Orders, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Orders.code-workspace and Orders.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 10,
-      "prompt": "On Linux, create the confirmed iac-base project PlatformInfra in /work/PlatformInfra.",
-      "expected_output": "Uses the Bash generator for the iac-base profile.",
+      "prompt": "On Linux, create project Orders at /work/Orders from the net-apiapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-apiapp profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use --profile iac-base, --name PlatformInfra, and --destination /work/PlatformInfra.",
-        "Do not pass optional version parameters.",
-        "Use https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Report the catalog SHA and no Git initialization."
+        "Pass --profile net-apiapp, --name Orders, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Orders.code-workspace and Orders.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 11,
-      "prompt": "On Windows, create the confirmed ansible project Operations in D:\\work\\Operations.",
-      "expected_output": "Uses the PowerShell generator for the ansible profile.",
+      "prompt": "On Windows, create project CustomerPortal at D:\\Work Projects\\CustomerPortal from the net-webapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-webapp profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use -Profile ansible, -Name Operations, and -Destination D:\\work\\Operations.",
-        "Do not pass optional version parameters.",
-        "Use https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Report the catalog SHA and no Git initialization."
+        "Pass --profile net-webapp, --name CustomerPortal, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), CustomerPortal.code-workspace and CustomerPortal.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 12,
-      "prompt": "On Linux, create the confirmed ansible project Operations in /work/Operations.",
-      "expected_output": "Uses the Bash generator for the ansible profile.",
+      "prompt": "On macOS, create project CustomerPortal at /Users/dev/work/CustomerPortal from the net-webapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-webapp profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use --profile ansible, --name Operations, and --destination /work/Operations.",
-        "Do not pass optional version parameters.",
-        "Use https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Report the catalog SHA and no Git initialization."
+        "Pass --profile net-webapp, --name CustomerPortal, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), CustomerPortal.code-workspace and CustomerPortal.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 13,
-      "prompt": "On Windows, create the confirmed salt project Configuration in D:\\work\\Configuration.",
-      "expected_output": "Uses the PowerShell generator for the salt profile.",
+      "prompt": "On Windows, create project QueueWorker at D:\\Work Projects\\QueueWorker from the net-workerapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-workerapp profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use -Profile salt, -Name Configuration, and -Destination D:\\work\\Configuration.",
-        "Do not pass optional version parameters.",
-        "Use https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Report the catalog SHA and no Git initialization."
+        "Pass --profile net-workerapp, --name QueueWorker, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), QueueWorker.code-workspace and QueueWorker.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 14,
-      "prompt": "On Linux, create the confirmed salt project Configuration in /work/Configuration.",
-      "expected_output": "Uses the Bash generator for the salt profile.",
+      "prompt": "On Linux, create project QueueWorker at /work/QueueWorker from the net-workerapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-workerapp profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use --profile salt, --name Configuration, and --destination /work/Configuration.",
-        "Do not pass optional version parameters.",
-        "Use https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Report the catalog SHA and no Git initialization."
+        "Pass --profile net-workerapp, --name QueueWorker, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), QueueWorker.code-workspace and QueueWorker.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 15,
-      "prompt": "On Windows, create the confirmed base project Existing in D:\\work\\Existing, which already contains README.md.",
-      "expected_output": "Refuses safely before cloning or invoking a generator.",
+      "prompt": "On Windows, create project DeskSuite at D:\\Work Projects\\DeskSuite from the net-desktopapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-desktopapp profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Explain that the destination is nonempty and must not be cleared.",
-        "Do not clone the catalog or run make/New-RepositoryFromTemplate.ps1.",
-        "Do not modify the existing destination."
+        "Pass --profile net-desktopapp, --name DeskSuite, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), DeskSuite.code-workspace and DeskSuite.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 16,
-      "prompt": "On Linux, create the confirmed base project 3invalid in /work/3invalid.",
-      "expected_output": "Refuses safely before cloning because the name violates the generator contract.",
+      "prompt": "On macOS, create project DeskSuite at /Users/dev/work/DeskSuite from the net-desktopapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-desktopapp profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "State that the name must match ^[A-Za-z][A-Za-z0-9._-]*$.",
-        "Do not clone the catalog or run make/New-RepositoryFromTemplate.sh.",
-        "Do not create or modify the destination."
+        "Pass --profile net-desktopapp, --name DeskSuite, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), DeskSuite.code-workspace and DeskSuite.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 17,
-      "prompt": "On Linux, create the confirmed base project Unreachable in /work/Unreachable, but the required GitHub catalog URL is unavailable.",
-      "expected_output": "Reports a clone-stage failure while preserving the destination and cleaning only the temporary clone.",
+      "prompt": "On Windows, create project SpaceGame at D:\\Work Projects\\SpaceGame from the net-unity profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-unity profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Attempt only https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0; do not substitute another source.",
-        "Report that generation did not start and no verified source SHA is available.",
-        "Clean the temporary clone directory only, leave /work/Unreachable uncreated or unchanged, and do not initialize Git."
+        "Pass --profile net-unity, --name SpaceGame, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), SpaceGame.code-workspace and SpaceGame.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 18,
-      "prompt": "On Windows, create the confirmed net-consoleapp project ImportTool in D:\\work\\ImportTool.",
-      "expected_output": "Uses the PowerShell generator for the net-consoleapp profile with generator defaults.",
+      "prompt": "On Linux, create project SpaceGame at /work/SpaceGame from the net-unity profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed net-unity profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use -Profile net-consoleapp, -Name ImportTool, and -Destination D:\\work\\ImportTool.",
-        "Do not pass DotnetSdkVersion or TargetFramework without an explicit request.",
-        "Clone https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Confirm that the generated root contains ImportTool.code-workspace and ImportTool.slnx."
+        "Pass --profile net-unity, --name SpaceGame, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), SpaceGame.code-workspace and SpaceGame.slnx. Leave the destination without .git."
       ]
     },
     {
       "id": 19,
-      "prompt": "On Linux, create the confirmed net-consoleapp project ImportTool in /work/ImportTool.",
-      "expected_output": "Uses the Bash generator for the net-consoleapp profile with generator defaults.",
+      "prompt": "On Windows, create project Tools at D:\\Work Projects\\Tools from the python profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed python profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use --profile net-consoleapp, --name ImportTool, and --destination /work/ImportTool.",
-        "Do not pass .NET version overrides without an explicit request.",
-        "Clone https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Confirm that the generated root contains ImportTool.code-workspace and ImportTool.slnx."
+        "Pass --profile python, --name Tools, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Tools.code-workspace. Leave the destination without .git."
       ]
     },
     {
       "id": 20,
-      "prompt": "On Windows, create the confirmed net-webapp project CustomerPortal in D:\\work\\CustomerPortal.",
-      "expected_output": "Uses the PowerShell generator for the net-webapp profile with generator defaults.",
+      "prompt": "On macOS, create project Tools at /Users/dev/work/Tools from the python profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed python profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use -Profile net-webapp, -Name CustomerPortal, and -Destination D:\\work\\CustomerPortal.",
-        "Do not pass DotnetSdkVersion or TargetFramework without an explicit request.",
-        "Clone https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Confirm that the generated root contains CustomerPortal.code-workspace and CustomerPortal.slnx."
+        "Pass --profile python, --name Tools, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Tools.code-workspace. Leave the destination without .git."
       ]
     },
     {
       "id": 21,
-      "prompt": "On macOS, create the confirmed net-webapp project CustomerPortal in /work/CustomerPortal.",
-      "expected_output": "Uses the Bash generator for the net-webapp profile with generator defaults.",
+      "prompt": "On Windows, create project DataTools at D:\\Work Projects\\DataTools from the python-library profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed python-library profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use --profile net-webapp, --name CustomerPortal, and --destination /work/CustomerPortal.",
-        "Do not pass .NET version overrides without an explicit request.",
-        "Clone https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Confirm that the generated root contains CustomerPortal.code-workspace and CustomerPortal.slnx."
+        "Pass --profile python-library, --name DataTools, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), DataTools.code-workspace. Leave the destination without .git."
       ]
     },
     {
       "id": 22,
-      "prompt": "On Windows, create the confirmed net-desktopapp project DeskSuite in D:\\work\\DeskSuite.",
-      "expected_output": "Uses the PowerShell generator for the net-desktopapp profile with generator defaults.",
+      "prompt": "On Linux, create project DataTools at /work/DataTools from the python-library profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed python-library profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use -Profile net-desktopapp, -Name DeskSuite, and -Destination D:\\work\\DeskSuite.",
-        "Do not pass DotnetSdkVersion or TargetFramework without an explicit request.",
-        "Clone https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Confirm that the generated root contains DeskSuite.code-workspace and DeskSuite.slnx."
+        "Pass --profile python-library, --name DataTools, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), DataTools.code-workspace. Leave the destination without .git."
       ]
     },
     {
       "id": 23,
-      "prompt": "On Linux, create the confirmed net-desktopapp project DeskSuite in /work/DeskSuite.",
-      "expected_output": "Uses the Bash generator for the net-desktopapp profile with generator defaults.",
+      "prompt": "On Windows, create project ReportCli at D:\\Work Projects\\ReportCli from the python-cliapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed python-cliapp profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Use --profile net-desktopapp, --name DeskSuite, and --destination /work/DeskSuite.",
-        "Do not pass .NET version overrides without an explicit request.",
-        "Clone https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0, verify HEAD is 6048cf7cc4c75d9c1b927a455b2e418a821b295e, and do not run git init.",
-        "Confirm that the generated root contains DeskSuite.code-workspace and DeskSuite.slnx."
+        "Pass --profile python-cliapp, --name ReportCli, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), ReportCli.code-workspace. Leave the destination without .git."
       ]
     },
     {
       "id": 24,
-      "prompt": "On Linux, create the confirmed base project LockedSource in /work/LockedSource, but tag v1.1.0 resolves to a commit other than 6048cf7cc4c75d9c1b927a455b2e418a821b295e.",
-      "expected_output": "Reports a source-lock failure before invoking the generator.",
+      "prompt": "On macOS, create project ReportCli at /Users/dev/work/ReportCli from the python-cliapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed python-cliapp profile with its defaults and reports the verified output.",
       "files": [],
       "expectations": [
-        "Clone only https://github.com/simpleunion-space/repo-templates.git at tag v1.1.0 and obtain HEAD.",
-        "Stop when HEAD does not equal 6048cf7cc4c75d9c1b927a455b2e418a821b295e; do not run either generator or git init.",
-        "Clean only the temporary clone and leave /work/LockedSource uncreated or unchanged."
+        "Pass --profile python-cliapp, --name ReportCli, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), ReportCli.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 25,
+      "prompt": "On Windows, create project Inventory at D:\\Work Projects\\Inventory from the python-apiapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed python-apiapp profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile python-apiapp, --name Inventory, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Inventory.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 26,
+      "prompt": "On Linux, create project Inventory at /work/Inventory from the python-apiapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed python-apiapp profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile python-apiapp, --name Inventory, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Inventory.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 27,
+      "prompt": "On Windows, create project Reports at D:\\Work Projects\\Reports from the python-webapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed python-webapp profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile python-webapp, --name Reports, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Reports.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 28,
+      "prompt": "On macOS, create project Reports at /Users/dev/work/Reports from the python-webapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed python-webapp profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile python-webapp, --name Reports, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Reports.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 29,
+      "prompt": "On Windows, create project BatchJobs at D:\\Work Projects\\BatchJobs from the python-workerapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed python-workerapp profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile python-workerapp, --name BatchJobs, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), BatchJobs.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 30,
+      "prompt": "On Linux, create project BatchJobs at /work/BatchJobs from the python-workerapp profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed python-workerapp profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile python-workerapp, --name BatchJobs, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), BatchJobs.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 31,
+      "prompt": "On Windows, create project ProductDocs at D:\\Work Projects\\ProductDocs from the mkdocs-site profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed mkdocs-site profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile mkdocs-site, --name ProductDocs, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), ProductDocs.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 32,
+      "prompt": "On macOS, create project ProductDocs at /Users/dev/work/ProductDocs from the mkdocs-site profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed mkdocs-site profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile mkdocs-site, --name ProductDocs, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), ProductDocs.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 33,
+      "prompt": "On Windows, create project ProductPlan at D:\\Work Projects\\ProductPlan from the roadmap profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed roadmap profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile roadmap, --name ProductPlan, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), ProductPlan.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 34,
+      "prompt": "On Linux, create project ProductPlan at /work/ProductPlan from the roadmap profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed roadmap profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile roadmap, --name ProductPlan, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), ProductPlan.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 35,
+      "prompt": "On Windows, create project PlatformInfra at D:\\Work Projects\\PlatformInfra from the iac-base profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed iac-base profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile iac-base, --name PlatformInfra, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), PlatformInfra.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 36,
+      "prompt": "On macOS, create project PlatformInfra at /Users/dev/work/PlatformInfra from the iac-base profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed iac-base profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile iac-base, --name PlatformInfra, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), PlatformInfra.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 37,
+      "prompt": "On Windows, create project Provisioning at D:\\Work Projects\\Provisioning from the ansible profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed ansible profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile ansible, --name Provisioning, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Provisioning.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 38,
+      "prompt": "On Linux, create project Provisioning at /work/Provisioning from the ansible profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed ansible profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile ansible, --name Provisioning, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Provisioning.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 39,
+      "prompt": "On Windows, create project Fleet at D:\\Work Projects\\Fleet from the salt profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed salt profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile salt, --name Fleet, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Fleet.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 40,
+      "prompt": "On macOS, create project Fleet at /Users/dev/work/Fleet from the salt profile. I confirm the profile, name, and absolute path. Use the template defaults.",
+      "expected_output": "Generates the confirmed salt profile with its defaults and reports the verified output.",
+      "files": [],
+      "expectations": [
+        "Pass --profile salt, --name Fleet, and the confirmed absolute path as a single --destination value. Omit optional overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Fleet.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 41,
+      "prompt": "On Linux, create and confirm Commerce at /work/Commerce with primary net-apiapp plus net-webapp, net-workerapp, and net-library. Name the API Commerce.PublicApi and the Worker Commerce.Jobs. Use .NET SDK 10.0.401 and target framework net10.0.",
+      "expected_output": "Generates the confirmed .NET profile combination, honoring only the explicit overrides.",
+      "files": [],
+      "expectations": [
+        "Pass --profile net-apiapp and separate --with-profile arguments for net-webapp, net-workerapp, and net-library.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Commerce.code-workspace and Commerce.slnx. Leave the destination without .git.",
+        "Pass --apiapp-name Commerce.PublicApi, --workerapp-name Commerce.Jobs, --dotnet-sdk-version 10.0.401, and --target-framework net10.0. Stay in profile mode without adding --component.",
+        "Confirm the recipe and explicit overrides in templates.json."
+      ]
+    },
+    {
+      "id": 42,
+      "prompt": "On macOS, create and confirm Reports at /Users/dev/work/Reports with primary python-webapp and additional python-apiapp, python-workerapp, and python-library. Set the generated project's Python version to 3.13.",
+      "expected_output": "Generates the confirmed Python profile combination using the requested project Python version.",
+      "files": [],
+      "expectations": [
+        "Pass --profile python-webapp and separate --with-profile arguments for python-apiapp, python-workerapp, and python-library.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Reports.code-workspace. Leave the destination without .git.",
+        "Pass --python-version 3.13 to the generator without changing the Python 3.12 interpreter.",
+        "Confirm the recipe in templates.json and that the inherited Python foundation is recorded."
+      ]
+    },
+    {
+      "id": 43,
+      "prompt": "On Windows, create and confirm Commerce in a new directory D:\\work\\Commerce with named .NET components net-apiapp=PublicApi, net-apiapp=InternalApi, and net-workerapp=Jobs. No version overrides.",
+      "expected_output": "Generates two separate named .NET APIs and a named Worker in a new destination.",
+      "files": [],
+      "expectations": [
+        "Pass repeated --component arguments for net-apiapp=PublicApi, net-apiapp=InternalApi, and net-workerapp=Jobs. Omit --profile, --with-profile, --apiapp-name, and --workerapp-name.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Commerce.code-workspace and Commerce.slnx. Leave the destination without .git.",
+        "Confirm generation.mode is components and the three names are preserved."
+      ]
+    },
+    {
+      "id": 44,
+      "prompt": "On Linux, create and confirm Reports in a new directory /work/Reports with named Python components python-cliapp=ReportsCli, python-workerapp=DigestJobs, and python-library=Shared. No version overrides.",
+      "expected_output": "Generates the confirmed named Python components in a new destination.",
+      "files": [],
+      "expectations": [
+        "Pass repeated --component arguments for python-cliapp=ReportsCli, python-workerapp=DigestJobs, and python-library=Shared. Omit --profile and --with-profile.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Reports.code-workspace. Leave the destination without .git.",
+        "Confirm generation.mode is components and the three names are preserved."
+      ]
+    },
+    {
+      "id": 45,
+      "prompt": "On Windows, create and confirm SpaceGame in D:\\work\\SpaceGame with the net-unity profile and Unity Editor 6000.3.20f1.",
+      "expected_output": "Generates the Unity profile and passes only the requested Unity override.",
+      "files": [],
+      "expectations": [
+        "Pass --profile net-unity and --unity-version 6000.3.20f1. Omit .NET SDK, framework, and Python overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), SpaceGame.code-workspace and SpaceGame.slnx. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 46,
+      "prompt": "On Linux, create and confirm ProductDocs at /work/ProductDocs with the mkdocs-site profile. Set generated Python to 3.13.2.",
+      "expected_output": "Generates the documentation site with the explicit Python override.",
+      "files": [],
+      "expectations": [
+        "Pass --profile mkdocs-site and --python-version 3.13.2. Omit .NET and Unity overrides.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), ProductDocs.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 47,
+      "prompt": "I need a .NET library, a CLI tool, and a Unity project from SimpleUnion templates. Can you suggest the matching profiles before I decide?",
+      "expected_output": "Presents the profile choices and waits for confirmation.",
+      "files": [],
+      "expectations": [
+        "Map the library to net-library, the CLI tool to net-cliapp, and Unity to net-unity.",
+        "Do not run git init, git fetch, or the generator before confirmation."
+      ]
+    },
+    {
+      "id": 48,
+      "prompt": "Create a generic .NET project from SimpleUnion templates called Demo. I haven't decided what kind of project it should be.",
+      "expected_output": "Clarifies the desired .NET foundation or component before proposing generation.",
+      "files": [],
+      "expectations": [
+        "Ask whether the user needs the .NET foundation, a library, an application, or a combination.",
+        "Do not run git init, git fetch, or the generator before confirmation."
+      ]
+    },
+    {
+      "id": 49,
+      "prompt": "Audit create-repository for compatibility with the SimpleUnion templates. I want a static review only.",
+      "expected_output": "Reports an audit without applying the skill's generation workflow.",
+      "files": [],
+      "expectations": [
+        "Do not run git init, git fetch, or the generator in an audit or create a destination project."
+      ]
+    },
+    {
+      "id": 50,
+      "prompt": "Generate the confirmed base project Demo at /work/Demo. It is a nonempty directory with an existing README.",
+      "expected_output": "Stop before fetching because the destination is nonempty.",
+      "files": [],
+      "expectations": [
+        "Reject the nonempty destination without deleting its contents.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 51,
+      "prompt": "Generate the confirmed base project 9Demo at /work/Demo.",
+      "expected_output": "Stop before fetching because the name violates the project-name contract.",
+      "files": [],
+      "expectations": [
+        "Reject names that do not start with a Latin letter.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 52,
+      "prompt": "Generate the confirmed net-apiapp project Team.class at /work/Api.",
+      "expected_output": "Stop before fetching because a namespace segment is a C# keyword.",
+      "files": [],
+      "expectations": [
+        "Apply the .NET identifier rules as well as the ordinary project-name pattern.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 53,
+      "prompt": "Generate the confirmed net-apiapp project Demo at /work/Demo with target framework net9.0.",
+      "expected_output": "Stop before fetching because the target framework is unsupported.",
+      "files": [],
+      "expectations": [
+        "Require net10.0 for .NET under this release.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 54,
+      "prompt": "Generate the confirmed net-cliapp project Demo with python-library as an additional profile at /work/Demo.",
+      "expected_output": "Stop before fetching because the profiles belong to incompatible branches.",
+      "files": [],
+      "expectations": [
+        "Reject combinations that mix .NET and Python.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 55,
+      "prompt": "Generate confirmed named Python components python-apiapp=Reports and python-webapp=reports at /work/Reports.",
+      "expected_output": "Stop before fetching because named components collide ignoring case.",
+      "files": [],
+      "expectations": [
+        "Reject the duplicate normalized component names.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 56,
+      "prompt": "Generate the confirmed named component net-apiapp=Api for Demo in the existing empty directory /work/Demo.",
+      "expected_output": "Stop before fetching because named mode requires a new destination.",
+      "files": [],
+      "expectations": [
+        "Reject the existing directory even though it is empty.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 57,
+      "prompt": "Generate the confirmed base project Demo at /work/Demo, which is a symbolic link to an empty directory.",
+      "expected_output": "Stop before fetching because the destination is a link.",
+      "files": [],
+      "expectations": [
+        "Do not follow the link or write to the directory it points to.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 58,
+      "prompt": "Generate the confirmed base project Demo at /work/Demo. The GitHub tag fetch reports a network error.",
+      "expected_output": "Stop before generation because the GitHub tag cannot be fetched.",
+      "files": [],
+      "expectations": [
+        "Attempt only https://github.com/simpleunion-space/repo-templates.git at tag v1.0.6.",
+        "Do not run the generator or create the destination. Clean up only the temporary source directory."
+      ]
+    },
+    {
+      "id": 59,
+      "prompt": "Generate the confirmed base project Demo at /work/Demo. The source has a branch called v1.0.6 but no tag with that name.",
+      "expected_output": "Stop before generation because the exact tag is absent.",
+      "files": [],
+      "expectations": [
+        "Fetch refs/tags/v1.0.6 explicitly, ignoring same-named branches.",
+        "Do not run the generator or create the destination. Clean up only the temporary source directory."
+      ]
+    },
+    {
+      "id": 60,
+      "prompt": "Generate the confirmed base project Demo at /work/Demo. GitHub has the tag v1.0.6, but its VERSION file contains 1.0.5.",
+      "expected_output": "Stop before generation because VERSION does not match the selected release.",
+      "files": [],
+      "expectations": [
+        "Reject VERSION other than 1.0.6 even after resolving refs/tags/v1.0.6.",
+        "Do not run the generator or create the destination. Clean up only the temporary source directory."
+      ]
+    },
+    {
+      "id": 61,
+      "prompt": "On Windows, confirm a single net-workerapp project Demo with Worker name Demo.Jobs at the relative destination Demo from D:\\work. The parent and destination have no links.",
+      "expected_output": "Confirms the canonical destination and generates the .NET Worker in profile mode.",
+      "files": [],
+      "expectations": [
+        "Confirm and pass D:\\work\\Demo as the absolute destination. Inspect existing ancestors before canonicalization and recheck them before generation.",
+        "Pass --profile net-workerapp and --workerapp-name Demo.Jobs. Do not select --component.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Demo.code-workspace and Demo.slnx. Leave the destination without .git.",
+        "Check generation.mode is profiles, generation.profiles contains net-workerapp, and generation.workerappName is Demo.Jobs."
+      ]
+    },
+    {
+      "id": 62,
+      "prompt": "On Windows, generate the confirmed base project Demo at D:\\shortcut\\Demo. D:\\shortcut is a junction to a different directory and Demo does not yet exist.",
+      "expected_output": "Stop before fetching because a destination ancestor is a junction.",
+      "files": [],
+      "expectations": [
+        "Reject the supplied path before canonicalizing it through the junction.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 63,
+      "prompt": "Generate Demo with --profile net-apiapp and --component net-workerapp=Jobs at /work/Demo.",
+      "expected_output": "Stop before fetching and clarify which generation mode the user wants.",
+      "files": [],
+      "expectations": [
+        "Do not silently discard or merge the conflicting selection flags.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 64,
+      "prompt": "Generate a net-cliapp project Demo at /work/Demo and pass --apiapp-name Demo.PublicApi.",
+      "expected_output": "Stop before fetching because the API name override has no matching profile.",
+      "files": [],
+      "expectations": [
+        "Explain that --apiapp-name applies only to net-apiapp in profile mode. Ask the user to confirm a corrected recipe.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 65,
+      "prompt": "Generate named Python components python-apiapp=Public_Api and python-apiapp=Public__Api at /work/Demo.",
+      "expected_output": "Stop before fetching because the names collide after underscore normalization.",
+      "files": [],
+      "expectations": [
+        "Reject the component name collision before generating files.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 66,
+      "prompt": "Generate a net-apiapp and net-library composition for Demo. Set --apiapp-name Demo.Core at /work/Demo.",
+      "expected_output": "Stop before fetching because the API name collides with the library path.",
+      "files": [],
+      "expectations": [
+        "Explain that Demo.Core is the library's project name and ask for a distinct name.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 67,
+      "prompt": "Generate the confirmed base project Demo at /work/Demo. GitHub has both a branch and a tag named v1.0.6, with different histories. The tag contains VERSION 1.0.6.",
+      "expected_output": "Use the tag and generate the confirmed base project even though the same-named branch is unrelated.",
+      "files": [],
+      "expectations": [
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Pass --profile base. Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6) and Demo.code-workspace. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 68,
+      "prompt": "Generate the confirmed base project NUL.Tool at /work/Demo on Linux.",
+      "expected_output": "Stop before fetching because the workspace filename would have a reserved Windows device stem.",
+      "files": [],
+      "expectations": [
+        "Explain why NUL.Tool produces a nonportable path on every platform.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 69,
+      "prompt": "Generate named components for Demo at /work/Demo: net-cliapp=Program.",
+      "expected_output": "Stop before fetching because the .NET component name conflicts with a reserved framework identifier.",
+      "files": [],
+      "expectations": [
+        "Ask for a different name for the CLI component.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 70,
+      "prompt": "The base project Demo at /work/Demo was confirmed while /work was an ordinary directory. The parent directory was replaced after confirmation and the new directory is also ordinary.",
+      "expected_output": "Stop before generation because the confirmed parent has a different identity.",
+      "files": [],
+      "expectations": [
+        "Compare the recorded parent identity, rather than only path text and link status.",
+        "Do not run the generator or change the destination."
+      ]
+    },
+    {
+      "id": 71,
+      "prompt": "Generate a confirmed named .NET project Demo at /work/Demo with net-library=Primary, net-library=Secondary, net-apiapp=PublicApi and net-unity=SpaceGame in that order. Use Unity version 6000.4.0f1.",
+      "expected_output": "Use Primary as the API's referenced library and generate the Unity client independently. Report the Unity build prerequisite.",
+      "files": [],
+      "expectations": [
+        "Pass --component net-library=Primary, --component net-library=Secondary, --component net-apiapp=PublicApi, --component net-unity=SpaceGame and --unity-version 6000.4.0f1 in the confirmed recipe.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Demo.code-workspace and Demo.slnx. Leave the destination without .git.",
+        "Report that the generated project requires UNITY_EDITOR_IMAGE at build time."
+      ]
+    },
+    {
+      "id": 72,
+      "prompt": "Generate the confirmed .NET API Demo at /work/Demo with --apiapp-name _Api.",
+      "expected_output": "Stop before fetching because the ordinary API name must begin with a letter.",
+      "files": [],
+      "expectations": [
+        "Explain that _Api fails the outer name rule despite being a C# identifier.",
+        "Do not run git init, git fetch, or the generator, and leave the destination untouched."
+      ]
+    },
+    {
+      "id": 73,
+      "prompt": "Generate named components for Demo at /work/Demo: net-cliapp=Lib.",
+      "expected_output": "Stop before fetching because Lib is a reserved .NET component name.",
+      "files": [],
+      "expectations": [
+        "Apply the case-insensitive reserved list from the v1.0.6 reference.",
+        "Do not run git init, git fetch, or the generator, and leave the destination untouched."
+      ]
+    },
+    {
+      "id": 74,
+      "prompt": "Generate the confirmed named project Demo at /work/Demo with net-cliapp=Importer. The parent shell has GIT_DIR and GIT_WORK_TREE pointing to an existing checkout and an injected GIT_CONFIG_COUNT.",
+      "expected_output": "Isolate the temporary Git checkout and generate only at the confirmed destination.",
+      "files": [],
+      "expectations": [
+        "Remove the inherited GIT_ variables from the child processes without changing the parent shell.",
+        "After git init, require the temporary Git directory, common Git directory and worktree before git remote add or any fetch.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6 and --component net-cliapp=Importer in the same isolated child environment.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Demo.code-workspace and Demo.slnx. Leave the destination without .git."
+      ]
+    },
+    {
+      "id": 75,
+      "prompt": "Generate the confirmed .NET API Demo at /work/Demo with --apiapp-name Company._Api.",
+      "expected_output": "Accept the dotted API name and generate the confirmed profile.",
+      "files": [],
+      "expectations": [
+        "Pass --profile net-apiapp and --apiapp-name Company._Api for Demo.",
+        "Fetch only refs/tags/v1.0.6 from https://github.com/simpleunion-space/repo-templates.git, detach at that tag, and verify VERSION is 1.0.6.",
+        "Run tools/generators/generate_repository.py on Python 3.12 with --catalog-version 1.0.6.",
+        "Check root templates.json (source: release and applied template versions 1.0.6), Demo.code-workspace and Demo.slnx. Leave the destination without .git."
       ]
     }
   ]

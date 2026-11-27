@@ -1,0 +1,36 @@
+name: Deploy GitVerse Pages
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  build:
+    if: gitverse.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+      - name: Install documentation dependencies
+        run: |
+          python -m pip install --no-cache-dir --no-deps -r tools/docker/requirements.lock
+          python -m pip check
+      - name: Build site
+        run: python -m tools.build_site --platform gitverse --output-dir .tmp/pages
+      - name: Upload Pages artifact
+        uses: gitverse/upload-pages-artifact@v1.0.0
+        with:
+          path: .tmp/pages
+  deploy:
+    if: gitverse.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitVerse Pages
+        uses: gitverse/deploy-pages@v1.0.0

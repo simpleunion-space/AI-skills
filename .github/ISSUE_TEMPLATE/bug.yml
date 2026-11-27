@@ -19,7 +19,11 @@ body:
     id: environment
     attributes:
       label: Environment and versions / Окружение и версии
-      description: Include the operating system, relevant tool versions, and the repository revision when known. / Укажите ОС, версии используемых инструментов и revision репозитория, если он известен.
+      description: >-
+        Include the operating system and tool versions. For skill issues, include
+        the agent and its version, the skill version, and the catalog tag if known. /
+        Укажите ОС и версии инструментов. Для ошибок навыка укажите агент и его
+        версию, версию навыка и тег каталога, если они известны.
     validations:
       required: true
   - type: textarea

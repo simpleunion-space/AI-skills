@@ -1,0 +1,33 @@
+{
+  "repository": "https://github.com/simpleunion-space/repo-templates.git",
+  "tag": "v1.0.6",
+  "generator": "tools/generators/generate_repository.py",
+  "profiles": {
+    "ansible": {"parent": "iac-base", "composition": null, "named": false},
+    "base": {"parent": null, "composition": null, "named": false},
+    "iac-base": {"parent": "base", "composition": null, "named": false},
+    "mkdocs-site": {"parent": "base", "composition": null, "named": false},
+    "net": {"parent": "base", "composition": "net-components", "named": false},
+    "net-apiapp": {"parent": "net", "composition": "net-components", "named": true},
+    "net-cliapp": {"parent": "net", "composition": "net-components", "named": true},
+    "net-desktopapp": {"parent": "net", "composition": "net-components", "named": true},
+    "net-library": {"parent": "net", "composition": "net-components", "named": true},
+    "net-unity": {"parent": "net", "composition": "net-components", "named": true},
+    "net-webapp": {"parent": "net", "composition": "net-components", "named": true},
+    "net-workerapp": {"parent": "net", "composition": "net-components", "named": true},
+    "python": {"parent": "base", "composition": "python-components", "named": false},
+    "python-apiapp": {"parent": "python", "composition": "python-components", "named": true},
+    "python-cliapp": {"parent": "python", "composition": "python-components", "named": true},
+    "python-library": {"parent": "python", "composition": "python-components", "named": true},
+    "python-webapp": {"parent": "python", "composition": "python-components", "named": true},
+    "python-workerapp": {"parent": "python", "composition": "python-components", "named": true},
+    "roadmap": {"parent": "base", "composition": null, "named": false},
+    "salt": {"parent": "iac-base", "composition": null, "named": false}
+  },
+  "versions": {
+    "--dotnet-sdk-version": "10.0.302",
+    "--target-framework": "net10.0",
+    "--python-version": "3.12",
+    "--unity-version": "6000.3.28f1"
+  }
+}

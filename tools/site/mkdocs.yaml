@@ -1,11 +1,9 @@
-site_name: AiSkills
+site_name: ai-skills
 site_description: Portable Agent Skills for Codex and Claude Code.
-site_url: https://simpleunion-space.github.io/AiSkills/
-repo_url: https://github.com/simpleunion-space/AiSkills
-repo_name: simpleunion-space/AiSkills
 theme:
   name: material
   language: en
+  font: false
   features:
     - content.code.copy
     - navigation.footer
@@ -23,12 +21,12 @@ markdown_extensions:
   - pymdownx.tabbed:
       alternate_style: true
 plugins:
-  - search
-extra:
-  alternate:
-    - name: English
-      link: /AiSkills/
-      lang: en
-    - name: Русский
-      link: /AiSkills/ru/
-      lang: ru
+  - search:
+      lang:
+        - en
+        - ru
+validation:
+  links:
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn

@@ -1,13 +1,13 @@
-<!-- source-sha256: 52620d08c753a9066e675daf1999d7f954bc616fbf1f1b9895bb428c38489d48 -->
+<!-- source-sha256: 99381fab6f2ebc790fa38ff24de149d021ede03e77f48b2c418f907ede07a877 -->
 
-# AiSkills
+# ai-skills
 
 This repository contains portable skills for AI agents. The canonical skill
 sources live in `src/skills`; they follow the Agent Skills standard and can be
 connected to Codex and Claude Code without duplicating content.
 
-[![Pages](https://img.shields.io/badge/site-GitHub%20Pages-222222?logo=github)](https://simpleunion-space.github.io/AiSkills/)
-[![Release](https://img.shields.io/github/v/release/simpleunion-space/AiSkills)](https://github.com/simpleunion-space/AiSkills/releases)
+[GitHub Pages](https://simpleunion-space.github.io/ai-skills/) ·
+[GitHub Releases](https://github.com/simpleunion-space/ai-skills/releases)
 
 ## Structure
 
@@ -19,6 +19,8 @@ connected to Codex and Claude Code without duplicating content.
 - `tools/docker` contains Docker Compose entry points for checks, builds, and a workspace.
 - `tests` contains automated checks and fixtures.
 - `docs` contains detailed documentation.
+- [CHANGELOG_EN.md](CHANGELOG_EN.md) tracks catalog versions. Each skill has
+  its own version and a pair of changelogs, `CHANGELOG.md` and `CHANGELOG_EN.md`.
 
 ## Checks
 
@@ -34,16 +36,16 @@ docker compose -f tools/docker/tests.yaml run --rm tests
 docker compose -f tools/docker/build.yaml run --rm build
 ```
 
-The first run builds a local image and Docker cache; containers mount the
-source tree read-only for checks. `build` writes only `build/catalog` and
-`build/site`: a local skill ZIP, manifest, `SHA256SUMS`, and static site. It is
-a snapshot of the actual working tree, not a GitHub Release. On Linux and
-macOS, the same operations are available through `make -f make/Makefile
-verify`, `tests`, `build`, `up`, and `down`.
+Compose builds the image before each run and reuses the Docker build cache.
+Check containers mount the source tree read-only. `build` produces
+`build/catalog` and `build/site` from one working-tree snapshot, including
+the local skill ZIP, manifest, `SHA256SUMS`, and static site. On Linux and
+macOS, GNU Make and Python 3 on the host enable the `verify`, `tests`,
+`build`, `up`, and `down` targets through `make -f make/Makefile`.
 
-The public `verify` first runs the internal base preflight in
-`tools/scripts/verify-template.sh`, then checks the AiSkills structure and
-tools. `verify-template.sh` is not a standalone user command.
+The public `verify` checks the `base` contract in `templates.json`, then
+checks the ai-skills structure and tools. See the [development guide](docs/development_EN.md)
+for template updates.
 
 ## Connecting a skill
 
@@ -51,16 +53,29 @@ Copy the required `src/skills/<skill-name>` directory to `.agents/skills/` in a
 working repository for Codex, or to `.claude/skills/` for Claude Code. See the
 [installation guide](docs/installation_EN.md) for details.
 
+The first skill, [create-repository](src/skills/create-repository/SKILL.md), creates
+projects from the `repo-templates` GitHub tag `v1.0.6`. Generation requires
+Git and Python 3.12.
+
 Russian documentation is the source of truth. Whenever it changes, update its
 English `_EN` counterpart in the same task.
 
-## GitHub
+Record changes under the applicable SemVer version. Skill versions evolve
+independently of the catalog tag.
 
-The public catalog is available through
-[GitHub Pages](https://simpleunion-space.github.io/AiSkills/). Catalog versions,
-ready-to-use archives, and provenance attestations are published through
-[GitHub Releases](https://github.com/simpleunion-space/AiSkills/releases).
-Feedback is available only through structured
-[Issue Forms](https://github.com/simpleunion-space/AiSkills/issues/new/choose):
-bug reports and feature requests. Blank Issues and automatic routing are
-disabled.
+## Hosting
+
+[GitHub](https://github.com/simpleunion-space/ai-skills) ·
+[GitVerse](https://gitverse.ru/simpleunion-space/ai-skills) ·
+[GitFlic](https://gitflic.ru/project/simpleunion-space/ai-skills)
+
+The catalog site is published on [GitHub Pages](https://simpleunion-space.github.io/ai-skills/)
+and [GitVerse Pages](https://simpleunion-space.gitverse.site/ai-skills/).
+Catalog archives and attestations are published in
+[GitHub Releases](https://github.com/simpleunion-space/ai-skills/releases).
+
+[Bug](docs/issue-templates/Bug.md) · [Feature](docs/issue-templates/Feature.md) ·
+[Merge request](.github/PULL_REQUEST_TEMPLATE.md) ·
+[GitHub Issue Forms](https://github.com/simpleunion-space/ai-skills/issues/new/choose)
+
+See the [hosting guide](docs/hosting_EN.md) for publishing and template setup.

@@ -1,20 +1,22 @@
 [build-system]
-requires = ["setuptools>=75"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-skills"
-version = "1.1.0"
+version = "1.0.0"
 description = "A portable catalog of Agent Skills for Codex and Claude Code."
 readme = "README_EN.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "Markdown>=3.11,<4.0",
     "PyYAML>=6.0,<7.0",
+    "pymdown-extensions>=13.1,<14.0",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8.0,<9.0",
+    "pytest>=9.0.3,<10.0",
     "ruff>=0.8,<1.0",
 ]
 docs = [
@@ -22,7 +24,10 @@ docs = [
 ]
 
 [tool.setuptools]
-packages = ["tools"]
+packages = ["tools", "tools.scripts", "tools.site"]
+
+[tool.setuptools.package-data]
+"tools.site" = ["mkdocs.yaml", "overrides/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -30,6 +35,7 @@ testpaths = ["tests"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+extend-exclude = [".agents", ".claude", ".codex", ".tmp", "build", "reports", "tools/scripts/run_compose.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]

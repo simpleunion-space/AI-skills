@@ -29,9 +29,10 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 .cache/
-.tmp/
+/.tmp/
+/reports/
 *.bak
 *.tmp
 *.log
 coverage/
-build/*
+/build/

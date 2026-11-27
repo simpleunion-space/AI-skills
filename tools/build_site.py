@@ -1,48 +1,102 @@
-"""Build a bilingual MkDocs site from the canonical AiSkills sources."""
+"""Build a bilingual MkDocs site from the canonical ai-skills sources."""
 
 from __future__ import annotations
 
 import argparse
 import shutil
+import string
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
 import yaml
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-SKILLS_ROOT = PROJECT_ROOT / "src" / "skills"
-DOCUMENTS_ROOT = PROJECT_ROOT / "docs"
-CONFIG_TEMPLATE = PROJECT_ROOT / "tools" / "site" / "mkdocs.yaml"
-REPOSITORY_URL = "https://github.com/simpleunion-space/AiSkills"
+from tools.changelog import read_changelogs
+from tools.check_translations import (
+    BILINGUAL_ISSUE_TEMPLATES,
+    scan_documentation,
+    validate_translations,
+)
+from tools.site.changelog_markup import render_skill_changelog
+from tools.validate_skills import Skill, load_catalog, validate_path_component
+
+CONFIG_TEMPLATE = Path(__file__).resolve().with_name("site") / "mkdocs.yaml"
+STATIC_SUFFIXES = {
+    ".avif",
+    ".gif",
+    ".ico",
+    ".jpeg",
+    ".jpg",
+    ".pdf",
+    ".png",
+    ".txt",
+    ".webp",
+    ".zip",
+}
+REPOSITORY_NAME = "simpleunion-space/ai-skills"
+PUNCTUATION_ESCAPE = str.maketrans(
+    {character: f"&#{ord(character)};" for character in string.punctuation},
+)
 
 
 @dataclass(frozen=True)
-class Skill:
-    """The public catalog fields extracted from a canonical skill."""
+class SitePlatform:
+    """Public URLs for one hosting platform."""
 
-    name: str
-    description: str
-    version: str
-    root: Path
+    site_url: str
+    repository_url: str
+    source_prefix: str
+
+    def file_url(self, path: PurePosixPath, *, raw: bool = False) -> str:
+        prefix = "raw/master" if raw else self.source_prefix
+        return f"{self.repository_url}/{prefix}/{quote(path.as_posix(), safe='/')}"
 
 
-def build_site(output_dir: Path) -> None:
+PLATFORMS = {
+    "github": SitePlatform(
+        "https://simpleunion-space.github.io/ai-skills/",
+        f"https://github.com/{REPOSITORY_NAME}",
+        "blob/master",
+    ),
+    "gitverse": SitePlatform(
+        "https://simpleunion-space.gitverse.site/ai-skills/",
+        f"https://gitverse.ru/{REPOSITORY_NAME}",
+        "content/master",
+    ),
+}
+
+
+def build_site(
+    output_dir: Path, *, platform: str = "github", source_root: Path | None = None
+) -> None:
     """Strictly build a deployable static site into an empty output directory."""
+    hosting = PLATFORMS[platform]
     destination = output_dir.resolve()
+    root = Path.cwd() if source_root is None else source_root.resolve()
+    errors: list[str] = []
+    inventory = scan_documentation(root, errors)
+    errors.extend(validate_translations(root, inventory=inventory))
+    if errors:
+        raise ValueError("Invalid translations:\n" + "\n".join(errors))
+    read_changelogs(root)
+    skills = load_catalog(root / "src" / "skills")
     prepare_output_directory(destination)
 
-    with tempfile.TemporaryDirectory(prefix="ai-skills-site-") as temporary_directory:
+    with tempfile.TemporaryDirectory(
+        prefix=".ai-skills-site-",
+        dir=destination.parent,
+    ) as temporary_directory:
         temporary_root = Path(temporary_directory)
         docs_dir = temporary_root / "docs"
         docs_dir.mkdir()
-        skills = collect_skills(SKILLS_ROOT)
-        english_documents, russian_documents = copy_documentation(DOCUMENTS_ROOT, docs_dir)
-        write_catalog_pages(docs_dir, skills)
+        english_documents, russian_documents = copy_documentation(root, inventory, docs_dir)
+        shutil.copyfile(root / "CHANGELOG_EN.md", docs_dir / "CHANGELOG_EN.md")
+        shutil.copyfile(root / "CHANGELOG.md", docs_dir / "ru" / "CHANGELOG.md")
+        write_catalog_pages(docs_dir, skills, hosting)
         config_path = write_mkdocs_config(
             temporary_root,
             docs_dir,
@@ -50,8 +104,14 @@ def build_site(output_dir: Path) -> None:
             skills,
             english_documents,
             russian_documents,
+            hosting,
         )
         run_mkdocs(config_path)
+    index_pages = ("index.html", "skills/index.html", "ru/index.html", "ru/skills/index.html")
+    for relative_path in index_pages:
+        page = destination / relative_path
+        if not page.is_file() or not page.stat().st_size:
+            raise RuntimeError(f"MkDocs did not produce the expected page: {page}")
 
 
 def prepare_output_directory(destination: Path) -> None:
@@ -61,84 +121,95 @@ def prepare_output_directory(destination: Path) -> None:
     destination.mkdir(parents=True, exist_ok=True)
 
 
-def collect_skills(skills_root: Path) -> list[Skill]:
-    """Read catalog metadata from the sole tracked skill source."""
-    skills: list[Skill] = []
-    for skill_root in sorted(skills_root.iterdir(), key=lambda item: item.name):
-        if not skill_root.is_dir() or skill_root.name.startswith("."):
-            continue
-        frontmatter = read_frontmatter(skill_root / "SKILL.md")
-        metadata = frontmatter["metadata"]
-        if not isinstance(metadata, Mapping):
-            raise ValueError(f"Skill metadata must be a mapping: {skill_root}")
-        name = frontmatter["name"]
-        description = frontmatter["description"]
-        version = metadata["version"]
-        if not all(isinstance(value, str) for value in (name, description, version)):
-            raise ValueError(f"Skill catalog fields must be strings: {skill_root}")
-        skills.append(Skill(name, description, version, skill_root))
-    return skills
-
-
-def read_frontmatter(skill_file: Path) -> Mapping[str, object]:
-    """Read the YAML mapping enclosed by a skill's frontmatter markers."""
-    contents = skill_file.read_text(encoding="utf-8")
-    if not contents.startswith("---\n"):
-        raise ValueError(f"Skill frontmatter is missing: {skill_file}")
-    closing_marker = contents.find("\n---\n", len("---\n"))
-    if closing_marker == -1:
-        raise ValueError(f"Skill frontmatter closing marker is missing: {skill_file}")
-    parsed = yaml.safe_load(contents[len("---\n") : closing_marker])
-    if not isinstance(parsed, Mapping):
-        raise ValueError(f"Skill frontmatter must be a mapping: {skill_file}")
-    return parsed
-
-
-def copy_documentation(documents_root: Path, docs_dir: Path) -> tuple[list[Path], list[Path]]:
-    """Copy existing English and Russian documents only into temporary sources."""
+def copy_documentation(
+    source_root: Path, inventory: Iterable[Path], docs_dir: Path
+) -> tuple[list[Path], list[Path]]:
+    """Stage documents and eligible attachments for MkDocs link resolution."""
     english_documents: list[Path] = []
     russian_documents: list[Path] = []
-    for source in sorted(documents_root.rglob("*.md")):
+    documents_root = source_root / "docs"
+    for source in inventory:
+        if not source.is_relative_to(documents_root):
+            continue
         relative_path = source.relative_to(documents_root)
-        if source.name.endswith("_EN.md"):
-            destination = docs_dir / "docs" / relative_path
-            english_documents.append(relative_path)
+        if not publishable_path(relative_path):
+            continue
+        if source.suffix.lower() in STATIC_SUFFIXES:
+            for site_directory in ("docs", "ru/docs"):
+                destination = docs_dir / site_directory / relative_path
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, destination)
+            continue
+        if source.suffix != ".md":
+            continue
+        if Path("docs") / relative_path in BILINGUAL_ISSUE_TEMPLATES:
+            targets = (("docs", english_documents), ("ru/docs", russian_documents))
+        elif source.name.endswith("_EN.md"):
+            targets = (("docs", english_documents),)
         else:
-            destination = docs_dir / "ru" / "docs" / relative_path
-            russian_documents.append(relative_path)
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, destination)
+            targets = (("ru/docs", russian_documents),)
+        for site_directory, documents in targets:
+            destination = docs_dir / site_directory / relative_path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, destination)
+            documents.append(relative_path)
     return english_documents, russian_documents
 
 
-def write_catalog_pages(docs_dir: Path, skills: Iterable[Skill]) -> None:
-    """Write bilingual catalog pages, linking every source item to GitHub."""
+def publishable_path(relative_path: Path) -> bool:
+    """Keep local state and nonportable paths out of the Pages input tree."""
+    for part in relative_path.parts:
+        if part.startswith("."):
+            return False
+        try:
+            validate_path_component(part)
+        except ValueError:
+            return False
+        if Path(part).suffix.casefold() in {".key", ".pem", ".p12", ".pfx"}:
+            return False
+    return True
+
+
+def validate_page_routes(docs_dir: Path, site_dir: Path, *, directory_urls: bool) -> None:
+    """Check all staged Markdown routes before MkDocs resolves overlapping pages."""
+    from mkdocs.structure.files import File
+
+    from tools.site.attachments import validate_routes
+
+    validate_routes(
+        File(path.relative_to(docs_dir).as_posix(), str(docs_dir), str(site_dir), directory_urls)
+        for path in sorted(docs_dir.rglob("*.md"))
+    )
+
+
+def write_catalog_pages(docs_dir: Path, skills: Iterable[Skill], hosting: SitePlatform) -> None:
+    """Write bilingual catalog pages with links to the platform's repository."""
     skill_list = list(skills)
     write_text(
         docs_dir / "index.md",
-        """# AiSkills
+        """# ai-skills
 
 Portable [Agent Skills](https://agentskills.io/) for Codex and Claude Code.
-
-[Русская версия](ru/index.md)
 
 ## Catalog
 
 Browse the [skill catalog](skills/index.md) or read the
 [installation guide](docs/installation_EN.md).
+
+See the [catalog changelog](CHANGELOG_EN.md).
 """,
     )
     write_text(
         docs_dir / "ru" / "index.md",
-        """# AiSkills
+        """# ai-skills
 
 Переносимые [Agent Skills](https://agentskills.io/) для Codex и Claude Code.
-
-[English version](../index.md)
 
 ## Каталог
 
 Откройте [каталог навыков](skills/index.md) или [инструкцию по подключению](docs/installation.md).
+
+См. [историю изменений каталога](CHANGELOG.md).
 """,
     )
     write_text(docs_dir / "skills" / "index.md", render_catalog_index(skill_list, russian=False))
@@ -149,11 +220,11 @@ Browse the [skill catalog](skills/index.md) or read the
     for skill in skill_list:
         write_text(
             docs_dir / "skills" / f"{skill.name}.md",
-            render_skill_page(skill, russian=False),
+            render_skill_page(skill, hosting, russian=False),
         )
         write_text(
             docs_dir / "ru" / "skills" / f"{skill.name}.md",
-            render_skill_page(skill, russian=True),
+            render_skill_page(skill, hosting, russian=True),
         )
 
 
@@ -170,17 +241,24 @@ def render_catalog_index(skills: Iterable[Skill], *, russian: bool) -> str:
     )
     lines = [title, "", introduction, ""]
     for skill in skills:
-        lines.append(f"- [{skill.name}]({skill.name}.md) — {skill.description} (`{skill.version}`)")
+        description = render_description(skill.description, russian=russian)
+        lines.append(f"- [{skill.name}]({skill.name}.md) — {description} (`{skill.version}`)")
     return "\n".join(lines) + "\n"
 
 
-def render_skill_page(skill: Skill, *, russian: bool) -> str:
+def markdown_text(value: str) -> str:
+    """Render a plain-text field without activating its Markdown or HTML."""
+    return " ".join(value.split()).translate(PUNCTUATION_ESCAPE)
+
+
+def render_description(value: str, *, russian: bool) -> str:
+    """Mark the language of the English description on Russian pages."""
+    description = markdown_text(value)
+    return f'<span lang="en">{description}</span>' if russian else description
+
+
+def render_skill_page(skill: Skill, hosting: SitePlatform, *, russian: bool) -> str:
     """Render one catalog entry with installation and canonical-source links."""
-    language_link = (
-        f"[Русская версия](../ru/skills/{skill.name}.md)"
-        if not russian
-        else f"[English version](../../skills/{skill.name}.md)"
-    )
     install_heading = "## Подключение" if russian else "## Install"
     install_text = (
         (
@@ -194,16 +272,23 @@ def render_skill_page(skill: Skill, *, russian: bool) -> str:
         )
     )
     source_heading = "## Канонические материалы" if russian else "## Canonical materials"
-    source_links = "\n".join(f"- [{label}]({url})" for label, url in canonical_links(skill))
+    changelog_heading = "## История изменений" if russian else "## Changelog"
+    version_heading = "## Версия" if russian else "## Version"
+    links = canonical_links(skill, hosting)
+    source_links = "\n".join(f"- [{markdown_text(label)}]({url})" for label, url in links)
+    filename = "CHANGELOG.md" if russian else "CHANGELOG_EN.md"
+    path_prefix = PurePosixPath("src", "skills", skill.name)
+    changelog = render_skill_changelog(
+        skill.root / filename,
+        lambda path, raw: hosting.file_url(path_prefix / path, raw=raw),
+    )
     return "\n".join(
         (
             f"# {skill.name}",
             "",
-            skill.description,
+            render_description(skill.description, russian=russian),
             "",
-            language_link,
-            "",
-            "## Version",
+            version_heading,
             "",
             f"`{skill.version}`",
             "",
@@ -215,22 +300,23 @@ def render_skill_page(skill: Skill, *, russian: bool) -> str:
             "",
             source_links,
             "",
+            changelog_heading,
+            "",
+            changelog,
+            "",
         ),
     )
 
 
-def canonical_links(skill: Skill) -> list[tuple[str, str]]:
-    """Return public GitHub links for every file in a skill source tree."""
+def canonical_links(skill: Skill, hosting: SitePlatform) -> list[tuple[str, str]]:
+    """Return public links for every file in a skill source tree."""
     links: list[tuple[str, str]] = []
-    for source in sorted(path for path in skill.root.rglob("*") if path.is_file()):
-        relative_path = source.relative_to(PROJECT_ROOT).as_posix()
-        links.append((source.relative_to(skill.root).as_posix(), source_url(relative_path)))
+    for source in skill.files:
+        relative_to_skill = source.relative_to(skill.root)
+        relative_path = PurePosixPath("src", "skills", skill.name, relative_to_skill.as_posix())
+        url = hosting.file_url(relative_path)
+        links.append((relative_to_skill.as_posix(), url))
     return links
-
-
-def source_url(relative_path: str) -> str:
-    """Build a public source URL without losing characters in nested paths."""
-    return f"{REPOSITORY_URL}/blob/master/{quote(relative_path, safe='/')}"
 
 
 def write_mkdocs_config(
@@ -240,13 +326,22 @@ def write_mkdocs_config(
     skills: list[Skill],
     english_documents: list[Path],
     russian_documents: list[Path],
+    hosting: SitePlatform,
 ) -> Path:
     """Render dynamic navigation around the tracked Material configuration."""
     config = yaml.safe_load(CONFIG_TEMPLATE.read_text(encoding="utf-8"))
     if not isinstance(config, dict):
         raise ValueError(f"MkDocs configuration must be a mapping: {CONFIG_TEMPLATE}")
+    validate_page_routes(docs_dir, site_dir, directory_urls=config.get("use_directory_urls", True))
     config["docs_dir"] = str(docs_dir)
     config["site_dir"] = str(site_dir)
+    config["site_url"] = hosting.site_url
+    config["repo_url"] = hosting.repository_url
+    config["repo_name"] = REPOSITORY_NAME
+    config["hooks"] = [
+        str(CONFIG_TEMPLATE.with_name(hook)) for hook in ("localize.py", "attachments.py")
+    ]
+    config["theme"]["custom_dir"] = str(CONFIG_TEMPLATE.with_name("overrides"))
     config["nav"] = build_navigation(skills, english_documents, russian_documents)
     config_path = temporary_root / "mkdocs.yaml"
     write_text(config_path, yaml.safe_dump(config, allow_unicode=True, sort_keys=False))
@@ -271,11 +366,13 @@ def build_navigation(
     return [
         {"Home": "index.md"},
         {"Skills": [{"Catalog": "skills/index.md"}, *english_skill_pages]},
+        {"Changelog": "CHANGELOG_EN.md"},
         {"Documentation": english_doc_pages},
         {
             "Русский": [
                 {"Главная": "ru/index.md"},
                 {"Навыки": [{"Каталог": "ru/skills/index.md"}, *russian_skill_pages]},
+                {"История изменений": "ru/CHANGELOG.md"},
                 {"Документация": russian_doc_pages},
             ],
         },
@@ -284,16 +381,10 @@ def build_navigation(
 
 def run_mkdocs(config_path: Path) -> None:
     """Build with warnings treated as errors, using the active Python environment."""
-    try:
-        subprocess.run(
-            ["mkdocs", "build", "--strict", "--config-file", str(config_path)],
-            check=True,
-            cwd=PROJECT_ROOT,
-        )
-    except FileNotFoundError as error:
-        raise RuntimeError(
-            "MkDocs is unavailable; install the project's docs dependencies",
-        ) from error
+    subprocess.run(
+        [sys.executable, "-m", "mkdocs", "build", "--strict", "--config-file", str(config_path)],
+        check=True,
+    )
 
 
 def write_text(path: Path, contents: str) -> None:
@@ -304,8 +395,9 @@ def write_text(path: Path, contents: str) -> None:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse the explicit temporary artifact destination."""
-    parser = argparse.ArgumentParser(description="Build the AiSkills Pages artifact.")
+    parser = argparse.ArgumentParser(description="Build the ai-skills Pages artifact.")
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--platform", choices=PLATFORMS, default="github")
     return parser.parse_args(argv)
 
 
@@ -313,7 +405,7 @@ def main(argv: list[str] | None = None) -> int:
     """Build the site and return a conventional process status."""
     args = parse_args(argv)
     try:
-        build_site(args.output_dir)
+        build_site(args.output_dir, platform=args.platform)
     except (OSError, RuntimeError, subprocess.CalledProcessError, ValueError) as error:
         print(f"Site build failed: {error}", file=sys.stderr)
         return 1

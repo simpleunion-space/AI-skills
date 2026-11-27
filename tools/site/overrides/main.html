@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% for language in config.extra.language_switch %}
+    <link rel="alternate" href="{{ language.link | e }}" hreflang="{{ language.lang }}">
+  {% endfor %}
+{% endblock %}
+
+{% block content %}
+  {% if config.extra.language_switch %}
+    {% set current = config.theme.language %}
+    <nav aria-label="{{ 'Язык страницы' if current == 'ru' else 'Page language' }}">
+      {% for language in config.extra.language_switch %}
+        <a href="{{ language.path | url | e }}" hreflang="{{ language.lang }}" lang="{{ language.lang }}"{% if current == language.lang %} aria-current="page"{% endif %}>{{ language.name }}</a>
+        {% if not loop.last %}<span aria-hidden="true"> · </span>{% endif %}
+      {% endfor %}
+    </nav>
+  {% endif %}
+  {{ super() }}
+{% endblock %}

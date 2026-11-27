@@ -1,1 +1,1 @@
-"""Local validation tools for the AiSkills repository."""
+"""Local validation tools for the ai-skills repository."""

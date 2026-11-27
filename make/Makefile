@@ -1,19 +1,6 @@
-.PHONY: help verify build tests up down
+ENV ?= local_docker
+RUNTIME_SERVICE := workspace
+LOCAL_DOCKER_DOWN := down
+HELP_EXTRA = @echo The ai-skills build writes build/catalog and build/site.
 
-help:
-	@printf '%s\n' 'Targets: verify, build, tests, up, down'
-
-verify:
-	docker compose -f tools/docker/verify.yaml run --rm verify
-
-build:
-	docker compose -f tools/docker/build.yaml run --rm build
-
-tests:
-	docker compose -f tools/docker/tests.yaml run --rm tests
-
-up:
-	docker compose -f tools/docker/compose.yaml up -d workspace
-
-down:
-	docker compose -f tools/docker/compose.yaml down
+include make/common.mk

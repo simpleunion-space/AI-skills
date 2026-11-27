@@ -1,11 +1,11 @@
-# AiSkills
+# ai-skills
 
 Репозиторий содержит переносимые навыки для ИИ-агентов. Канонические исходники
 навыков находятся в `src/skills`; они совместимы со стандартом Agent Skills и
 могут подключаться к Codex и Claude Code без дублирования содержимого.
 
-[![Pages](https://img.shields.io/badge/site-GitHub%20Pages-222222?logo=github)](https://simpleunion-space.github.io/AiSkills/)
-[![Release](https://img.shields.io/github/v/release/simpleunion-space/AiSkills)](https://github.com/simpleunion-space/AiSkills/releases)
+[GitHub Pages](https://simpleunion-space.github.io/ai-skills/) ·
+[GitHub Releases](https://github.com/simpleunion-space/ai-skills/releases)
 
 ## Структура
 
@@ -17,6 +17,8 @@
 - `tools/docker` — Docker Compose-точки входа для проверки, сборки и workspace.
 - `tests` — автоматические проверки и фикстуры.
 - `docs` — подробная документация.
+- [CHANGELOG.md](CHANGELOG.md) — история версий каталога. У каждого навыка
+  есть своя версия и пара журналов `CHANGELOG.md` и `CHANGELOG_EN.md`.
 
 ## Проверки
 
@@ -32,17 +34,16 @@ docker compose -f tools/docker/tests.yaml run --rm tests
 docker compose -f tools/docker/build.yaml run --rm build
 ```
 
-Первый запуск собирает локальный образ и кеш Docker; исходное дерево
-монтируется в проверочные контейнеры только для чтения. `build` записывает
-только `build/catalog` и `build/site`: локальный ZIP навыков, manifest,
-`SHA256SUMS` и статический сайт. Это snapshot фактического рабочего дерева, а
-не GitHub Release. На Linux и macOS те же операции доступны через
-`make -f make/Makefile verify`, `tests`, `build`, `up` и `down`.
+Compose собирает проверочный образ перед запуском и переиспользует кеш Docker.
+Исходное дерево монтируется в проверочные контейнеры только для чтения.
+`build` создаёт `build/catalog` и `build/site` из одного снимка рабочего
+дерева: локальный ZIP навыков, manifest, `SHA256SUMS` и статический сайт.
+На Linux и macOS с GNU Make и Python 3 на хосте доступны цели `verify`,
+`tests`, `build`, `up` и `down` через `make -f make/Makefile`.
 
-Публичный `verify` сначала запускает внутренний base preflight
-`tools/scripts/verify-template.sh`, затем проверяет структуру и инструменты
-AiSkills. `verify-template.sh` не является самостоятельной пользовательской
-командой.
+Публичный `verify` проверяет контракт `base` из `templates.json`, затем
+структуру и инструменты ai-skills. Порядок обновления описан в
+[документации разработчика](docs/development.md).
 
 ## Подключение навыка
 
@@ -50,16 +51,29 @@ AiSkills. `verify-template.sh` не является самостоятельн�
 `.agents/skills/` рабочего репозитория для Codex либо в `.claude/skills/` для
 Claude Code. Подробнее — в [инструкции по подключению](docs/installation.md).
 
+Первый навык, [create-repository](src/skills/create-repository/SKILL.md), создаёт проекты
+из GitHub-тега `v1.0.6` каталога `repo-templates`. Для генерации нужны Git и
+Python 3.12.
+
 Русская документация является исходной. При её изменении обновляйте английскую
 пару с суффиксом `_EN` в той же задаче.
 
-## GitHub
+Изменения записываются под номером версии SemVer. Версии навыков меняются
+независимо от тега каталога.
 
-Публичный каталог доступен на
-[GitHub Pages](https://simpleunion-space.github.io/AiSkills/). Версии каталога,
-готовые архивы и provenance-attestations публикуются в
-[GitHub Releases](https://github.com/simpleunion-space/AiSkills/releases).
-Для обратной связи доступны только структурированные
-[Issue Forms](https://github.com/simpleunion-space/AiSkills/issues/new/choose):
-bug report и feature request. Свободные Issues и автоматическая маршрутизация
-отключены.
+## Площадки
+
+[GitHub](https://github.com/simpleunion-space/ai-skills) ·
+[GitVerse](https://gitverse.ru/simpleunion-space/ai-skills) ·
+[GitFlic](https://gitflic.ru/project/simpleunion-space/ai-skills)
+
+Сайт каталога публикуется на [GitHub Pages](https://simpleunion-space.github.io/ai-skills/)
+и [GitVerse Pages](https://simpleunion-space.gitverse.site/ai-skills/).
+Архивы каталога и аттестации публикуются в
+[GitHub Releases](https://github.com/simpleunion-space/ai-skills/releases).
+
+[Баг](docs/issue-templates/Bug.md) · [Фича](docs/issue-templates/Feature.md) ·
+[Запрос на слияние](.github/PULL_REQUEST_TEMPLATE.md) ·
+[GitHub Issue Forms](https://github.com/simpleunion-space/ai-skills/issues/new/choose)
+
+Порядок публикации и работы с шаблонами описан в [настройке площадок](docs/hosting.md).

@@ -3,11 +3,12 @@ name: ai-skills
 services:
   build:
     image: ai-skills-checks
+    pull_policy: build
     build:
       context: ../..
       dockerfile: tools/docker/Dockerfile
     working_dir: /workspace
-    command: ["sh", "tools/scripts/build.sh"]
+    command: ["python", "-m", "tools.scripts.build"]
     volumes:
       - ../..:/workspace:ro
       - ../../build:/workspace/build
